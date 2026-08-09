@@ -29,7 +29,7 @@
 	url="{SITE_CONFIG.url}/posts"
 />
 
-<Prompt trail={TRAILS.posts} cwd="~/posts" command="ls -l" />
+<Prompt trail={TRAILS.posts} cwd="~" command="cd posts && ls -l" />
 
 <h1 class="sr-only">Posts</h1>
 

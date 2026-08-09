@@ -10,7 +10,9 @@
 // shared deep link shows exactly the same trail.
 
 const HOME = { cwd: '~', command: 'cd ~', href: '/' };
-const POSTS = { cwd: '~/posts', command: 'ls -l', href: '/posts' };
+// Run from ~, so the prompt is still ~ — the cd is part of the command, and the
+// working directory only becomes ~/posts afterwards.
+const POSTS = { cwd: '~', command: 'cd posts && ls -l', href: '/posts' };
 
 export const TRAILS = {
 	home: [],

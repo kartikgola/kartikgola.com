@@ -1,29 +1,19 @@
 ---
 title: About
-description: Kartik Gola — senior software engineer building large-scale backend and distributed systems.
+description: Kartik Gola — Software Engineer
 ---
 
-# About
+## About
 
-I'm Kartik Gola, a Senior Software Engineer with 8+ years of experience building
-large-scale backend and distributed systems.
+Software Engineer with 9+ years of experience in building large-scale,
+distributed, backend systems.
 
-I specialize in designing resilient microservices, durable execution workflows,
-and revenue-critical systems that process millions of transactions daily. My work
-spans the Kafka connector ecosystem, cloud usage reporting, cloud marketplace
-integrations, usage-based billing, and more.
+I mainly code in Go, Python, JavaScript and Java.
 
-## Stack
-
-| Area          | Tools                                                                        |
-| ------------- | ---------------------------------------------------------------------------- |
-| Languages     | Go, Java, Python, JavaScript                                                 |
-| Data          | Kafka, Kafka Streams, Temporal, PostgreSQL, DynamoDB, Redis, Flink, BigQuery |
-| Infra         | Kubernetes, Docker, Terraform, Helm, Istio, AWS, GCP, Azure                  |
-| Observability | OpenTelemetry, Prometheus, Grafana, Datadog                                  |
+I like things related to data and observability.
 
 ## Elsewhere
 
 - [github.com/kartikgola](https://github.com/kartikgola)
 - [linkedin.com/in/kartikgola](https://linkedin.com/in/kartikgola)
-- [hello@kartikgola.com](mailto:hello@kartikgola.com)
+- [kg@kartikgola.com](mailto:kg@kartikgola.com)

@@ -58,6 +58,13 @@
 	padding: 0;
 }
 
+/* Always reserve the scrollbar gutter. Without it a short page (no scrollbar)
+   and a long one (scrollbar) get different viewport widths, so centred content
+   jumps sideways as you navigate between them. */
+html {
+	scrollbar-gutter: stable;
+}
+
 body {
 	font-family: var(--font-sans);
 	font-size: 15px;
@@ -384,6 +391,29 @@ code {
 	.prose h1 {
 		font-size: 1.55rem;
 	}
+}
+
+/* -------------------------------------------------------------- controls */
+
+/* The persistent top-right controls (help, theme). Shared so the two buttons
+   cannot drift apart. */
+.control {
+	pointer-events: auto;
+	font-family: var(--font-mono);
+	font-size: 11.5px;
+	color: var(--text-faint);
+	/* Opaque so it stays legible once content scrolls underneath. */
+	background: var(--bg);
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	padding: 3px 9px;
+	cursor: pointer;
+}
+
+.control:hover,
+.control:focus-visible {
+	color: var(--accent);
+	border-color: var(--accent);
 }
 
 /* --------------------------------------------------------------- utility */

@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { register } from '$lib/keys.js';
 
 	/** Name shown on the left, e.g. `raft-leader-election.md`. */
 	export let file;
@@ -20,39 +21,34 @@
 		percent = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 100;
 	}
 
-	onMount(measure);
-
-	function onKeydown(event) {
-		if (event.metaKey || event.ctrlKey || event.altKey) return;
-
-		const el = event.target;
-		if (
-			el instanceof HTMLElement &&
-			(el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
-		)
-			return;
-
-		if (event.key === 'q' || event.key === 'Escape') {
-			event.preventDefault();
-			goto(href);
-		}
-	}
+	// Registered even when the bar is hidden: a short page still has a parent to
+	// go up to. Guards and the listener itself live in keys.js.
+	onMount(() => {
+		measure();
+		return register([
+			{ keys: ['q', 'Escape'], hint: `up to ${target}`, group: 'Navigate', run: () => goto(href) }
+		]);
+	});
 </script>
 
-<svelte:window on:scroll={measure} on:resize={measure} on:keydown={onKeydown} />
+<svelte:window on:scroll={measure} on:resize={measure} />
 
 {#if scrollable}
 	<!-- Spacer keeps the fixed bar from covering the end of the document. -->
 	<div class="spacer" aria-hidden="true" />
 
 	<div class="pager">
-		<span class="file">{file}</span>
-		<span class="percent" aria-hidden="true">{percent === 100 ? 'END' : `${percent}%`}</span>
-		<a class="quit" {href}>
-			<span class="key">q</span>
-			<span class="word">quit</span>
-			<span class="sr-only">to {target}</span>
-		</a>
+		<!-- Reuses .container so the bar lines up with the page content exactly,
+		     rather than recomputing the same centring from 100vw. -->
+		<div class="container inner">
+			<span class="file">{file}</span>
+			<span class="percent" aria-hidden="true">{percent === 100 ? 'END' : `${percent}%`}</span>
+			<a class="quit" {href}>
+				<span class="key">q</span>
+				<span class="word">quit</span>
+				<span class="sr-only">to {target}</span>
+			</a>
+		</div>
 	</div>
 {/if}
 
@@ -65,14 +61,17 @@
 		position: fixed;
 		inset: auto 0 0 0;
 		z-index: 10;
-		display: flex;
-		align-items: center;
-		gap: 1.25rem;
-		padding: 8px max(24px, calc((100vw - var(--measure)) / 2 + 24px));
+		padding: 8px 0;
 		background: var(--surface);
 		border-top: 1px solid var(--border);
 		font-family: var(--font-mono);
 		font-size: 11.5px;
+	}
+
+	.inner {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
 	}
 
 	.file {
@@ -122,10 +121,9 @@
 	}
 
 	@media (max-width: 640px) {
-		.pager {
+		/* Horizontal padding comes from .container, same as the page content. */
+		.inner {
 			gap: 0.85rem;
-			padding-left: 18px;
-			padding-right: 18px;
 		}
 
 		/* No keyboard on a phone, so the key cap is noise — the tap target stays. */

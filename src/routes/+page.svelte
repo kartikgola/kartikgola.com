@@ -12,9 +12,8 @@
 ╚═╝  ╚═╝ ╚═════╝`;
 
 	const commands = [
-		{ cmd: 'cd posts', hint: 'writing', href: '/posts' },
-		{ cmd: 'cat about.md', hint: 'longer bio', href: '/about' },
-		{ theme: true, hint: 'switch colours' }
+		{ cmd: 'cd posts && ls -l', hint: 'writing', href: '/posts' },
+		{ cmd: 'cat about.md', hint: 'longer bio', href: '/about' }
 	];
 </script>
 

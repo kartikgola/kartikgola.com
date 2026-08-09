@@ -1,12 +1,9 @@
 <script>
-	import { theme } from '$lib/stores/theme.js';
-
 	export let cwd = '~';
 	/**
-	 * Commands available from here. Each is `{ cmd, hint, href }`, or
-	 * `{ theme: true, hint }` for the theme switch.
-	 * With no site header, this is the only navigation — every page needs at
-	 * least one item or it becomes a dead end.
+	 * Commands available from here, each `{ cmd, hint, href }`. With no site
+	 * header, this is the only navigation — every page needs at least one item
+	 * or it becomes a dead end.
 	 */
 	export let items = [];
 </script>
@@ -21,17 +18,10 @@
 	<ul>
 		{#each items as item}
 			<li>
-				{#if item.theme}
-					<button on:click={theme.toggle}>
-						<span class="cmd">theme {$theme === 'dark' ? 'light' : 'dark'}</span>
-						<span class="hint">{item.hint}</span>
-					</button>
-				{:else}
-					<a href={item.href}>
-						<span class="cmd">{item.cmd}</span>
-						<span class="hint">{item.hint}</span>
-					</a>
-				{/if}
+				<a href={item.href}>
+					<span class="cmd">{item.cmd}</span>
+					<span class="hint">{item.hint}</span>
+				</a>
 			</li>
 		{/each}
 	</ul>
@@ -84,28 +74,20 @@
 		list-style: none;
 	}
 
-	a,
-	button {
+	a {
 		display: grid;
 		grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
 		gap: 12px;
 		width: 100%;
 		padding: 4px 8px;
 		margin-left: -8px;
-		border: 0;
 		border-radius: 5px;
-		background: none;
-		font: inherit;
-		text-align: left;
 		text-decoration: none;
 		color: inherit;
-		cursor: pointer;
 	}
 
 	a:hover,
-	a:focus-visible,
-	button:hover,
-	button:focus-visible {
+	a:focus-visible {
 		background: var(--surface);
 		outline: none;
 	}
@@ -119,9 +101,7 @@
 	}
 
 	a:hover .cmd,
-	a:focus-visible .cmd,
-	button:hover .cmd,
-	button:focus-visible .cmd {
+	a:focus-visible .cmd {
 		color: var(--accent);
 		text-decoration: underline;
 	}
@@ -131,8 +111,7 @@
 	}
 
 	@media (max-width: 640px) {
-		a,
-		button {
+		a {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 1px;
 		}

@@ -9,7 +9,7 @@
 	export let data;
 
 	const commands = [
-		{ cmd: 'cd posts', hint: 'writing', href: '/posts' },
+		{ cmd: 'cd posts && ls -l', hint: 'writing', href: '/posts' },
 		{ cmd: 'cd ~', hint: 'back home', href: '/' }
 	];
 </script>

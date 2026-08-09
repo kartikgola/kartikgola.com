@@ -4,7 +4,7 @@ export const SITE_CONFIG = {
 	description:
 		'Kartik Gola — senior software engineer working on distributed systems and backend infrastructure.',
 	url: 'https://kartikgola.com',
-	email: 'hello@kartikgola.com',
+	email: 'kg@kartikgola.com',
 	social: {
 		github: 'https://github.com/kartikgola',
 		linkedin: 'https://linkedin.com/in/kartikgola',
@@ -14,14 +14,14 @@ export const SITE_CONFIG = {
 
 // Drives the neofetch-style homepage. Edit these values, not the markup.
 export const PROFILE = {
-	user: 'kartik',
-	host: 'gola',
+	user: 'kg',
+	host: 'web',
 	info: [
-		['Role', 'Senior Software Engineer'],
-		['Focus', 'Distributed Systems · Backend'],
-		['Uptime', '8+ years'],
-		['Stack', 'Go · Java · Python · Kafka'],
-		['Shell', 'zsh'],
+		['Role', 'Software Engineer'],
+		['Focus', 'Distributed Systems · Data · Observability'],
+		['Uptime', '9+ years'],
+		['Stack', 'Go · Java · Python · JavaScript'],
+		['Shell', 'zsh · bash'],
 		['Status', 'open to interesting problems']
 	]
 };
