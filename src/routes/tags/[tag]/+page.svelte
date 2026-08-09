@@ -1,115 +1,84 @@
 <script>
 	import SEO from '$lib/components/SEO.svelte';
+	import Prompt from '$lib/components/Prompt.svelte';
+	import CommandMenu from '$lib/components/CommandMenu.svelte';
+	import Pager from '$lib/components/Pager.svelte';
+	import { formatShortDate } from '$lib/utils/date.js';
 	import { SITE_CONFIG } from '$lib/config/site.js';
-	import { formatDate } from '$lib/utils/blog.js';
-	
+	import { TRAILS } from '$lib/config/nav.js';
+
 	export let data;
-	
-	$: tag = data.tag;
-	$: posts = data.posts;
+
+	const commands = [
+		{ cmd: 'ls -l', hint: 'all posts', href: '/posts' },
+		{ cmd: 'cd ~', hint: 'back home', href: '/' }
+	];
 </script>
 
-<SEO 
-	title="Posts tagged '{tag}' - {SITE_CONFIG.title}"
-	description="Browse all blog posts tagged with {tag} by {SITE_CONFIG.author}. Find related articles and tutorials."
-	keywords="{tag}, blog posts, articles, tutorials, {tag} development"
-	url="{SITE_CONFIG.url}/tags/{tag.toLowerCase()}"
+<SEO
+	title="#{data.tag} — {SITE_CONFIG.title}"
+	description="Posts tagged {data.tag} by {SITE_CONFIG.author}."
+	url="{SITE_CONFIG.url}/tags/{data.tag.toLowerCase()}"
 />
 
-<section class="tagged-posts">
-	<h1>Posts tagged "{tag}"</h1>
-	<p>{posts.length} post{posts.length === 1 ? '' : 's'} found</p>
-	
-	<table>
-		<tbody>
-			{#each posts as post}
-				<tr>
-					<td class="date">{formatDate(post.date)}</td>
-					<td>
-						<a href="/posts/{post.slug}">{post.title}</a>
-						{#if post.excerpt}
-							<br />
-							<span class="excerpt">{post.excerpt}</span>
-						{/if}
-					</td>
-				</tr>
-			{/each}
-		</tbody>
-	</table>
-	
-	<hr />
-	
-	<p><a href="/posts">← Back to all posts</a></p>
-</section>
+<Prompt trail={TRAILS.tag} cwd="~/posts" command="grep -l '#{data.tag}' *.md" />
+
+<h1 class="sr-only">Posts tagged {data.tag}</h1>
+
+<div class="listing">
+	<ul>
+		{#each data.posts as post}
+			<li>
+				<span class="size">{post.lines}</span>
+				<span class="date">{post.date ? formatShortDate(post.date) : ''}</span>
+				<a class="file" href="/posts/{post.slug}">{post.slug}.md</a>
+			</li>
+		{/each}
+	</ul>
+</div>
+
+<CommandMenu cwd="~/posts" items={commands} />
+
+<Pager file="#{data.tag}" href="/posts" target="~/posts" />
 
 <style>
-	.tagged-posts {
-		max-width: 700px;
-		margin: 0 auto;
+	.listing {
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		line-height: 1.9;
 	}
 
-	h1 {
-		margin-bottom: 0.5em;
+	ul {
+		list-style: none;
 	}
 
-	.tagged-posts > p {
-		color: var(--text-secondary);
-		margin-bottom: 1em;
+	li {
+		display: grid;
+		grid-template-columns: 3rem 4rem minmax(0, 1fr);
+		gap: 1rem;
 	}
 
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		margin: 1.5em 0 2em 0;
-	}
-
-	td {
-		padding: 1em 0;
-		vertical-align: top;
-		border-bottom: 1px solid var(--border);
+	.size {
+		color: var(--text-dim);
+		text-align: right;
 	}
 
 	.date {
+		color: var(--text-dim);
+	}
+
+	.file {
+		color: var(--accent);
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
-		padding-right: 1.5em;
-		color: var(--text-secondary);
-		font-size: 0.9em;
-		width: 140px;
 	}
 
-	.excerpt {
-		display: block;
-		font-size: 0.9em;
-		color: var(--text-secondary);
-		margin-top: 0.5em;
-		line-height: 1.5;
-	}
-
-	hr {
-		border: none;
-		border-top: 1px solid var(--border);
-		margin: 3em 0 2em 0;
-	}
-
-	@media (max-width: 768px) {
-		table {
-			display: block;
-		}
-
-		tbody, tr {
-			display: block;
-		}
-
-		td {
-			display: block;
-			width: 100%;
-			padding: 0.75em 0;
-		}
-
-		.date {
-			padding-right: 0;
-			width: auto;
-			font-size: 0.85em;
+	@media (max-width: 640px) {
+		li {
+			grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr);
+			gap: 0.75rem;
 		}
 	}
 </style>

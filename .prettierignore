@@ -3,3 +3,7 @@ build
 dist
 node_modules
 *.log
+
+# Posts are content. Prettier reformats code inside fenced blocks, which would
+# rewrite the samples in published posts.
+src/posts

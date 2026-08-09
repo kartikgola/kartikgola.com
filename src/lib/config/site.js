@@ -1,15 +1,10 @@
-// Site-wide configuration constants
 export const SITE_CONFIG = {
 	title: 'Kartik Gola',
 	author: 'Kartik Gola',
-	description: 'Personal blog and portfolio of Kartik Gola - Software engineer, tech enthusiast, and occasional blogger.',
+	description:
+		'Kartik Gola — senior software engineer working on distributed systems and backend infrastructure.',
 	url: 'https://kartikgola.com',
 	email: 'hello@kartikgola.com',
-	github: {
-		username: 'kartikgola',
-		repository: 'kartikgola.com', // Your repository name
-		branch: 'master' // Default branch
-	},
 	social: {
 		github: 'https://github.com/kartikgola',
 		linkedin: 'https://linkedin.com/in/kartikgola',
@@ -17,26 +12,31 @@ export const SITE_CONFIG = {
 	}
 };
 
-// Page-specific metadata
+// Drives the neofetch-style homepage. Edit these values, not the markup.
+export const PROFILE = {
+	user: 'kartik',
+	host: 'gola',
+	info: [
+		['Role', 'Senior Software Engineer'],
+		['Focus', 'Distributed Systems · Backend'],
+		['Uptime', '8+ years'],
+		['Stack', 'Go · Java · Python · Kafka'],
+		['Shell', 'zsh'],
+		['Status', 'open to interesting problems']
+	]
+};
+
 export const PAGE_META = {
 	home: {
-		title: `${SITE_CONFIG.title} - Software Engineer & Blogger`,
-		description: SITE_CONFIG.description,
-		keywords: 'Kartik Gola, software engineer, web development, programming, blog, tech, javascript, python, svelte'
+		title: `${SITE_CONFIG.title} — Software Engineer`,
+		description: SITE_CONFIG.description
 	},
 	about: {
-		title: `About ${SITE_CONFIG.title} - Software Engineer`,
-		description: `Learn about ${SITE_CONFIG.author}, a passionate software engineer with expertise in web development, modern frameworks, and technical writing.`,
-		keywords: `about ${SITE_CONFIG.author}, software engineer, web developer, programmer, skills, experience`
+		title: `About — ${SITE_CONFIG.title}`,
+		description: `About ${SITE_CONFIG.author}, a senior software engineer building large-scale backend and distributed systems.`
 	},
 	posts: {
-		title: `All Posts - ${SITE_CONFIG.title}`,
-		description: `Browse all blog posts by ${SITE_CONFIG.author} covering web development, programming tutorials, and technology insights.`,
-		keywords: 'blog posts, web development, programming, tutorials, technology, javascript, python'
-	},
-	links: {
-		title: `Links & Social Media - ${SITE_CONFIG.title}`,
-		description: `Connect with ${SITE_CONFIG.author} on various platforms. Find links to GitHub, LinkedIn, Twitter, and other social media profiles.`,
-		keywords: 'contact, social media, GitHub, LinkedIn, Twitter, portfolio links'
+		title: `Posts — ${SITE_CONFIG.title}`,
+		description: `Notes and write-ups by ${SITE_CONFIG.author} on distributed systems, backend engineering, and the occasional detour.`
 	}
 };

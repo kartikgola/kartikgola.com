@@ -8,7 +8,10 @@ const config = {
 			assets: 'build',
 			fallback: null,
 			precompress: false,
-			strict: true
+			// posts/[slug] and tags/[tag] turn themselves off when there is nothing
+			// to prerender (see their +page.server.js). strict would then fail the
+			// build for those routes being "dynamic", which is the state we want.
+			strict: false
 		})
 	}
 };

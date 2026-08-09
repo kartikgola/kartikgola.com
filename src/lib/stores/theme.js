@@ -7,17 +7,16 @@ function createThemeStore() {
 
 	return {
 		subscribe,
-		set,
 		initialize: () => {
 			if (!browser) return;
-			
+
 			const savedTheme = localStorage.getItem('theme');
 			const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 			const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
-			
+
 			set(theme);
 			document.documentElement.setAttribute('data-theme', theme);
-			
+
 			// Listen for system theme changes (only if user hasn't manually set a preference)
 			if (!savedTheme) {
 				const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -29,7 +28,7 @@ function createThemeStore() {
 						document.documentElement.setAttribute('data-theme', newTheme);
 					}
 				};
-				
+
 				// Use addEventListener for better browser compatibility
 				if (mediaQuery.addEventListener) {
 					mediaQuery.addEventListener('change', handleSystemThemeChange);
@@ -40,14 +39,14 @@ function createThemeStore() {
 			}
 		},
 		toggle: () => {
-			update(current => {
+			update((current) => {
 				const newTheme = current === 'light' ? 'dark' : 'light';
-				
+
 				if (browser) {
 					localStorage.setItem('theme', newTheme);
 					document.documentElement.setAttribute('data-theme', newTheme);
 				}
-				
+
 				return newTheme;
 			});
 		}

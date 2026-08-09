@@ -1,217 +1,393 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* ---------------------------------------------------------------- tokens */
 
-/* CSS Custom Properties for Theming */
 :root {
-	/* Light theme colors */
-	--bg-primary: #ffffff;
-	--bg-secondary: #f9f9f9;
-	--text-primary: #000000;
-	--text-secondary: #555555;
-	/* Colors */
-	--accent: #0066cc;
-	--accent-hover: #0052a3;
-	--border: #dddddd;
-	--link-color: #0066cc;
-	--link-visited: #551a8b;
+	--font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, 'Cascadia Mono',
+		'Roboto Mono', monospace;
+	--font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+
+	--bg: #ffffff;
+	--surface: #f7f8fa;
+	--border: #e2e5ea;
+	--border-strong: #ccd2da;
+	--text: #1c1f24;
+	--text-dim: #5c646e;
+	--text-faint: #868e99;
+	--accent: #0e7490;
+	--ok: #17803d;
+
+	/* prism tokens (One Light-ish) */
+	--tk-comment: #8a919b;
+	--tk-keyword: #a626a4;
+	--tk-string: #17803d;
+	--tk-function: #4078f2;
+	--tk-number: #b76b01;
+	--tk-punct: #5c646e;
+
+	--radius: 10px;
+	--measure: 720px;
 }
 
 [data-theme='dark'] {
-	/* Dark theme colors */
-	--bg-primary: #1a1a1a;
-	--bg-secondary: #242424;
-	--text-primary: #e0e0e0;
-	--text-secondary: #b0b0b0;
-	--accent: #4d9fff;
-	--accent-hover: #70b3ff;
-	--border: #444444;
-	--link-color: #6eb0ff;
-	--link-visited: #b19fff;
+	--bg: #0f1115;
+	--surface: #16181d;
+	--border: #262a33;
+	--border-strong: #363c47;
+	--text: #c8ccd4;
+	--text-dim: #868e99;
+	--text-faint: #6b727c;
+	--accent: #56b6c2;
+	--ok: #98c379;
+
+	/* prism tokens (One Dark) */
+	--tk-comment: #6b727c;
+	--tk-keyword: #c678dd;
+	--tk-string: #98c379;
+	--tk-function: #61afef;
+	--tk-number: #d19a66;
+	--tk-punct: #868e99;
 }
 
-/* Reset and base styles */
-* {
+/* ------------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after {
 	box-sizing: border-box;
 	margin: 0;
 	padding: 0;
 }
 
-html {
-	scroll-behavior: smooth;
-}
-
 body {
-	font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-	font-size: 14px;
-	line-height: 1.6;
-	color: var(--text-primary);
-	background-color: var(--bg-primary);
-	transition: background-color 0.3s ease, color 0.3s ease;
+	font-family: var(--font-sans);
+	font-size: 15px;
+	line-height: 1.65;
+	color: var(--text);
+	background: var(--bg);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 }
 
-/* Typography */
-h1, h2, h3, h4, h5, h6 {
-	font-weight: 600;
-	line-height: 1.3;
-	margin: 1.5em 0 0.5em 0;
-	color: var(--text-primary);
-	letter-spacing: -0.02em;
-}
-
-h1 {
-	font-size: 1.8em;
-	margin-bottom: 0.75em;
-}
-
-h2 {
-	font-size: 1.4em;
-}
-
+h1,
+h2,
 h3 {
-	font-size: 1.2em;
-}
-
-p {
-	margin-bottom: 1em;
+	line-height: 1.25;
+	font-weight: 600;
+	color: var(--text);
 }
 
 a {
-	color: var(--link-color);
+	color: var(--accent);
 	text-decoration: none;
-}
-
-a:visited {
-	color: var(--link-visited);
 }
 
 a:hover {
 	text-decoration: underline;
 }
 
-ul, ol {
-	margin: 1em 0;
-	padding-left: 2em;
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }
 
-li {
-	margin: 0.3em 0;
-}
+/* ---------------------------------------------------------------- layout */
 
-/* Layout components */
 .app {
 	min-height: 100vh;
 	display: flex;
 	flex-direction: column;
 }
 
+/* Horizontal axis only: `main` is also a .container, and a shorthand here would
+   outrank the element selector and wipe out its vertical padding. */
 .container {
-	max-width: 700px;
+	max-width: var(--measure);
 	margin: 0 auto;
-	padding: 0 24px;
-}
-
-.app > header {
-	background: var(--bg-primary);
-	border-bottom: 2px solid var(--border);
-	padding: 24px 0;
-}
-
-.app > header nav {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	max-width: 700px;
-	margin: 0 auto;
-	padding: 0 24px;
-}
-
-.nav-brand .brand-link {
-	font-size: 1.4em;
-	font-weight: 600;
-	color: var(--text-primary);
-	text-decoration: none;
-	letter-spacing: -0.01em;
+	padding-inline: 24px;
+	width: 100%;
 }
 
 main {
 	flex: 1;
-	padding: 40px 24px;
-	margin: 0 auto;
-	max-width: 700px;
-	width: 100%;
+	padding: 56px 0 72px;
 }
 
-/* Code styling with VS Code font settings */
-pre, code {
-	font-family: Menlo, Monaco, "Courier New", monospace;
-	font-size: 13px;
-	font-weight: 400;
-	font-feature-settings: "calt" 0, "liga" 0;
-	font-variant-alternates: normal;
-	font-variant-caps: normal;
-	font-variant-east-asian: normal;
-	font-variant-emoji: normal;
-	font-variant-ligatures: normal;
-	font-variant-numeric: tabular-nums;
-	font-variant-position: normal;
-	font-variation-settings: normal;
-	line-height: 1.6;
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
-	text-rendering: optimizeLegibility;
-}
+/* ------------------------------------------------------------------ code */
 
-/* Inline code styling */
 code {
-	background: var(--code-inline-bg);
-	color: var(--code-inline-text);
-	padding: 0.2em 0.4em;
-	border-radius: 3px;
-	font-size: 0.9em;
+	font-family: var(--font-mono);
+	font-size: 0.875em;
+	font-variant-ligatures: none;
 }
 
-/* Code inside pre blocks should inherit from pre */
-pre code {
-	background: transparent;
-	color: inherit;
-	padding: 0;
-	font-size: inherit;
+/* Gist-style code block: file bar + line-number gutter.
+   Markup is emitted by the markdown renderer in lib/utils/blog.js. */
+
+.gist {
+	margin: 1.75em 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	overflow: hidden;
 }
 
-/* Code block base styles */
-pre {
-	padding: 16px;
+.gist-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 14px;
+	border-bottom: 1px solid var(--border);
+	font-family: var(--font-mono);
+	font-size: 12px;
+}
+
+.gist-name {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+.gist-lang {
+	margin-left: auto;
+	color: var(--text-faint);
+	font-size: 11px;
+}
+
+.gist-body {
+	display: flex;
+	align-items: stretch;
+	font-family: var(--font-mono);
+	font-size: 12.5px;
+	line-height: 1.7;
+}
+
+/* Line numbers are rendered from a data attribute so they are never copied
+   along with the code. */
+.gist-gutter {
+	flex: none;
+	padding: 12px 0;
+	border-right: 1px solid var(--border);
+	color: var(--text-faint);
+	text-align: right;
+	user-select: none;
+}
+
+.gist-gutter span {
+	display: block;
+	padding: 0 12px;
+}
+
+.gist-gutter span::before {
+	content: attr(data-ln);
+}
+
+.gist-pre {
+	flex: 1;
+	min-width: 0;
 	overflow-x: auto;
-	line-height: 1.6;
-	margin: 1em 0;
-	border-radius: 6px;
-	font-size: 13px;
-	letter-spacing: 0.2px;
+	padding: 12px 16px;
 	tab-size: 4;
-	background: var(--code-bg);
-	color: var(--code-text);
-	border: 1px solid var(--code-border);
 }
 
-/* Code block background colors for inline code (not code blocks) */
-:root {
-	--code-bg: #ffffff;
-	--code-text: #24292e;
-	--code-border: #e1e4e8;
-	--code-inline-bg: #f6f8fa;
-	--code-inline-text: #24292e;
+.gist-pre code {
+	font-size: inherit;
+	white-space: pre;
+	color: var(--text);
 }
 
-[data-theme='dark'] {
-	--code-bg: #1e1e1e;
-	--code-text: #d4d4d4;
-	--code-border: #3e3e42;
-	--code-inline-bg: #2d2d30;
-	--code-inline-text: #d4d4d4;
+/* prism tokens */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+	color: var(--tk-comment);
+	font-style: italic;
+}
+.token.punctuation {
+	color: var(--tk-punct);
+}
+.token.keyword,
+.token.selector,
+.token.important,
+.token.atrule,
+.token.rule {
+	color: var(--tk-keyword);
+}
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex {
+	color: var(--tk-string);
+}
+.token.function,
+.token.class-name,
+.token.tag {
+	color: var(--tk-function);
+}
+.token.number,
+.token.boolean,
+.token.constant,
+.token.symbol,
+.token.attr-name,
+.token.property {
+	color: var(--tk-number);
+}
+.token.operator,
+.token.entity,
+.token.url,
+.token.variable {
+	color: var(--text-dim);
 }
 
-/* Utility classes */
+/* ----------------------------------------------------------------- table */
+
+/* Markup is emitted by the markdown renderer in lib/utils/blog.js. */
+
+.table-wrap {
+	margin: 1.75em 0;
+	overflow-x: auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.table-wrap table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.table-wrap th,
+.table-wrap td {
+	padding: 10px 14px;
+	text-align: left;
+	vertical-align: top;
+}
+
+.table-wrap th {
+	font-weight: 600;
+	white-space: nowrap;
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+}
+
+.table-wrap tbody tr + tr td {
+	border-top: 1px solid var(--border);
+}
+
+/* ----------------------------------------------------------------- prose */
+
+/* Rendered markdown. Global because the HTML comes from the markdown pipeline,
+   and shared by every page that prints a file. */
+
+.frontmatter {
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.75;
+	color: var(--text-faint);
+	white-space: pre-wrap;
+	margin-bottom: 2em;
+}
+
+.prose h1 {
+	font-family: var(--font-display);
+	font-size: 1.9rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	margin-bottom: 0.7em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+	margin: 2em 0 0.6em;
+	scroll-margin-top: 1.5em;
+}
+
+.prose h2 {
+	font-size: 1.3rem;
+}
+
+.prose h3 {
+	font-size: 1.1rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote {
+	margin-bottom: 1.25em;
+}
+
+.prose ul,
+.prose ol {
+	padding-left: 1.5em;
+}
+
+.prose li {
+	margin: 0.35em 0;
+}
+
+/* Permalink markers stay out of the way until the heading is hovered. */
+.prose .anchor {
+	margin-left: 0.4em;
+	color: var(--text-faint);
+	font-weight: 400;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+.prose h1:hover .anchor,
+.prose h2:hover .anchor,
+.prose h3:hover .anchor,
+.prose h4:hover .anchor,
+.prose .anchor:focus-visible {
+	opacity: 1;
+}
+
+.prose code {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	padding: 0.1em 0.35em;
+}
+
+.prose .gist-pre code {
+	background: none;
+	border: 0;
+	padding: 0;
+}
+
+.prose blockquote {
+	border-left: 2px solid var(--border-strong);
+	padding-left: 1.1em;
+	color: var(--text-dim);
+}
+
+.prose a {
+	text-decoration: underline;
+	text-decoration-color: var(--border-strong);
+	text-underline-offset: 2px;
+}
+
+.prose img {
+	max-width: 100%;
+	height: auto;
+	border-radius: var(--radius);
+}
+
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--border);
+	margin: 2.5em 0;
+}
+
+@media (max-width: 640px) {
+	.prose h1 {
+		font-size: 1.55rem;
+	}
+}
+
+/* --------------------------------------------------------------- utility */
+
 .sr-only {
 	position: absolute;
 	width: 1px;
@@ -224,73 +400,28 @@ pre {
 	border: 0;
 }
 
-/* Responsive design */
-@media (max-width: 768px) {
-	body {
-		font-size: 13px;
-	}
+/* ------------------------------------------------------------ responsive */
 
+@media (max-width: 640px) {
 	.container {
-		padding: 0 16px;
-	}
-
-	.app > header {
-		padding: 20px 0;
-	}
-
-	.app > header nav {
-		padding: 0 16px;
-		flex-wrap: wrap;
-		gap: 12px;
+		padding-inline: 18px;
 	}
 
 	main {
-		padding: 28px 16px;
+		padding: 36px 0 48px;
 	}
 
-	footer {
-		padding: 28px 16px;
-	}
-
-	h1 {
-		font-size: 1.5em;
-	}
-
-	h2 {
-		font-size: 1.3em;
-	}
-
-	h3 {
-		font-size: 1.1em;
+	.gist-body {
+		font-size: 12px;
 	}
 }
 
-/* Animations and transitions */
-@media (prefers-reduced-motion: no-preference) {
-	a {
-		transition: none;
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
 	}
-}
-
-/* Focus styles for accessibility */
-:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-	width: 10px;
-}
-
-::-webkit-scrollbar-track {
-	background: var(--bg-secondary);
-}
-
-::-webkit-scrollbar-thumb {
-	background: var(--border);
-}
-
-::-webkit-scrollbar-thumb:hover {
-	background: var(--text-secondary);
 }

@@ -1,162 +1,113 @@
 <script>
-	import { formatDate, searchPosts } from '$lib/utils/blog.js';
 	import SEO from '$lib/components/SEO.svelte';
+	import Prompt from '$lib/components/Prompt.svelte';
+	import CommandMenu from '$lib/components/CommandMenu.svelte';
+	import Pager from '$lib/components/Pager.svelte';
+	import { formatShortDate } from '$lib/utils/date.js';
 	import { PAGE_META, SITE_CONFIG } from '$lib/config/site.js';
-	
+	import { TRAILS } from '$lib/config/nav.js';
+
 	export let data;
-	
-	let searchQuery = '';
-	let filteredPosts = data?.posts || [];
-	
-	$: posts = data?.posts || [];
-	
-	async function handleSearch(event) {
-		const query = event.target.value;
-		searchQuery = query;
-		filteredPosts = await searchPosts(query);
-	}
-	
-	// Initialize filtered posts
-	$: if (posts) {
-		filteredPosts = posts;
-	}
+
+	$: commands = [
+		...(data.posts.length
+			? [
+					{
+						cmd: `cat ${data.posts[0].slug}.md`,
+						hint: 'newest',
+						href: `/posts/${data.posts[0].slug}`
+					}
+			  ]
+			: []),
+		{ cmd: 'cd ..', hint: 'back to ~', href: '/' }
+	];
 </script>
 
-<SEO 
+<SEO
 	title={PAGE_META.posts.title}
 	description={PAGE_META.posts.description}
-	keywords={PAGE_META.posts.keywords}
 	url="{SITE_CONFIG.url}/posts"
 />
 
-<section class="posts">
-	<h1>All Posts</h1>
-	
-	<div class="search-box">
-		<input
-			type="text"
-			bind:value={searchQuery}
-			on:input={handleSearch}
-			placeholder="Search posts..."
-		/>
+<Prompt trail={TRAILS.posts} cwd="~/posts" command="ls -l" />
+
+<h1 class="sr-only">Posts</h1>
+
+{#if data.posts.length}
+	<div class="listing">
+		<p class="total">total {data.posts.length}</p>
+		<ul>
+			{#each data.posts as post}
+				<li>
+					<span class="perms" aria-hidden="true">-rw-r--r--</span>
+					<span class="size">{post.lines}</span>
+					<span class="date">{post.date ? formatShortDate(post.date) : ''}</span>
+					<a class="file" href="/posts/{post.slug}">{post.slug}.md</a>
+				</li>
+			{/each}
+		</ul>
 	</div>
-	
-	{#if searchQuery}
-		<p class="search-info">
-			{filteredPosts.length} result{filteredPosts.length === 1 ? '' : 's'} for "{searchQuery}"
-		</p>
-	{/if}
-	
-	{#if filteredPosts.length > 0}
-		<table class="post-table">
-			<tbody>
-				{#each filteredPosts as post}
-					<tr>
-						<td class="post-title-cell">
-							<a href="/posts/{post.slug}">{post.title}</a>
-							<div class="post-meta">
-								{post.excerpt}
-							</div>
-						</td>
-						<td class="post-date-cell">{formatDate(post.date)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	{:else}
-		<p>
-			{#if searchQuery}
-				No posts found matching "{searchQuery}".
-			{:else}
-				No posts available yet.
-			{/if}
-		</p>
-	{/if}
-</section>
+{:else}
+	<p class="empty">total 0</p>
+{/if}
+
+<CommandMenu cwd="~/posts" items={commands} />
+
+<Pager file="~/posts" href="/" target="~" />
 
 <style>
-	.posts {
-		max-width: 700px;
-		margin: 0 auto;
+	.listing,
+	.empty {
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		line-height: 1.9;
 	}
 
-	h1 {
-		margin-bottom: 1em;
+	.total,
+	.empty {
+		color: var(--text-faint);
 	}
 
-	.search-box {
-		margin: 1.5em 0;
+	ul {
+		list-style: none;
 	}
 
-	.search-box input {
-		width: 100%;
-		padding: 0.75em 1em;
-		border: 1px solid var(--border);
-		background: var(--bg-primary);
-		color: var(--text-primary);
-		font-family: inherit;
-		font-size: inherit;
-		border-radius: 4px;
+	/* A fixed template is what keeps the columns aligned from row to row. */
+	li {
+		display: grid;
+		grid-template-columns: 6.5rem 3rem 4rem minmax(0, 1fr);
+		gap: 1rem;
 	}
 
-	.search-box input:focus {
-		outline: 2px solid var(--accent);
-		outline-offset: 0;
+	.perms {
+		color: var(--text-faint);
 	}
 
-	.search-info {
-		font-style: italic;
-		color: var(--text-secondary);
-		margin: 1em 0;
-	}
-
-	.post-table {
-		width: 100%;
-		border-collapse: collapse;
-		margin: 1.5em 0 2em 0;
-	}
-
-	.post-table td {
-		padding: 1em 0;
-		border-bottom: 1px solid var(--border);
-		vertical-align: top;
-	}
-
-	.post-title-cell {
-		width: 70%;
-	}
-
-	.post-meta {
-		color: var(--text-secondary);
-		font-size: 0.9em;
-		margin-top: 0.5em;
-		line-height: 1.5;
-	}
-
-	.post-date-cell {
-		width: 30%;
+	.size {
+		color: var(--text-dim);
 		text-align: right;
-		color: var(--text-secondary);
-		font-size: 0.9em;
 	}
 
-	@media (max-width: 768px) {
-		.post-table td {
-			display: block;
-			width: 100% !important;
-			text-align: left !important;
-			padding: 0.75em 0;
+	.date {
+		color: var(--text-dim);
+	}
+
+	.file {
+		color: var(--accent);
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 640px) {
+		li {
+			grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr);
+			gap: 0.75rem;
 		}
 
-		.post-date-cell {
-			font-size: 0.85em;
-			padding-top: 0.3em;
-			padding-bottom: 0.75em;
-		}
-
-		.post-meta {
-			margin-bottom: 0.5em;
-			margin-top: 0.4em;
+		.perms {
+			display: none;
 		}
 	}
 </style>

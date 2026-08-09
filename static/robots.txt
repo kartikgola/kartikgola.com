@@ -1,11 +1,4 @@
 User-agent: *
 Allow: /
 
-# Sitemaps
 Sitemap: https://kartikgola.com/sitemap.xml
-
-# Crawl-delay
-Crawl-delay: 1
-
-# Disallow admin or private areas (none currently)
-# Disallow: /admin/

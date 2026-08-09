@@ -1,102 +1,195 @@
 <script>
-	import { formatDate } from '$lib/utils/blog.js';
 	import SEO from '$lib/components/SEO.svelte';
-	import { PAGE_META, SITE_CONFIG } from '$lib/config/site.js';
-	
-	export let data;
-	
-	$: posts = data?.posts || [];
+	import Prompt from '$lib/components/Prompt.svelte';
+	import CommandMenu from '$lib/components/CommandMenu.svelte';
+	import { PAGE_META, PROFILE, SITE_CONFIG } from '$lib/config/site.js';
+
+	const logo = `██╗  ██╗ ██████╗
+██║ ██╔╝██╔════╝
+█████╔╝ ██║  ███╗
+██╔═██╗ ██║   ██║
+██║  ██╗╚██████╔╝
+╚═╝  ╚═╝ ╚═════╝`;
+
+	const commands = [
+		{ cmd: 'cd posts', hint: 'writing', href: '/posts' },
+		{ cmd: 'cat about.md', hint: 'longer bio', href: '/about' },
+		{ theme: true, hint: 'switch colours' }
+	];
 </script>
 
-<SEO 
-	title={PAGE_META.home.title}
-	description={PAGE_META.home.description}
-	keywords={PAGE_META.home.keywords}
-	url={SITE_CONFIG.url}
-	type="website"
-/>
+<SEO title={PAGE_META.home.title} description={PAGE_META.home.description} url={SITE_CONFIG.url} />
 
-<!-- <section class="hero">
-	<h1><span class="hand-wave">👋</span> Hi</h1>
-	<p>I'm Kartik Gola. I'm a software engineer and tech enthusiast.</p>
-</section> -->
+<Prompt cwd="~" command="cd ~" />
 
-<section class="recent-posts">
-	<h1>Recent Posts</h1>
-	{#if posts.length > 0}
-		<table class="post-table">
-			<tbody>
-				{#each posts.slice(0, 5) as post}
-					<tr>
-						<td class="post-title-cell">
-							<a href="/posts/{post.slug}">{post.title}</a>
-						</td>
-						<td class="post-date-cell">{formatDate(post.date)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-		<p><a href="/posts">View all posts →</a></p>
-	{:else}
-		<p>No posts yet. Check back soon!</p>
-	{/if}
+<!-- The banner a shell prints on login. -->
+<section class="motd">
+	<pre class="logo" aria-hidden="true">{logo}</pre>
+
+	<div class="info">
+		<h1 class="who">
+			<span class="user">{PROFILE.user}</span><span class="at">@</span><span class="user"
+				>{PROFILE.host}</span
+			>
+		</h1>
+		<p class="rule" aria-hidden="true">───────────────</p>
+
+		<dl>
+			{#each PROFILE.info as [key, value]}
+				<dt>{key}</dt>
+				<dd>{value}</dd>
+			{/each}
+
+			<dt>Links</dt>
+			<dd class="links">
+				<a href={SITE_CONFIG.social.github}>github</a>
+				<span aria-hidden="true">·</span>
+				<a href={SITE_CONFIG.social.linkedin}>linkedin</a>
+				<span aria-hidden="true">·</span>
+				<a href={SITE_CONFIG.social.twitter}>x</a>
+				<span aria-hidden="true">·</span>
+				<a href="mailto:{SITE_CONFIG.email}">email</a>
+			</dd>
+		</dl>
+
+		<div class="palette" aria-hidden="true">
+			<span /><span /><span /><span /><span /><span /><span /><span />
+		</div>
+	</div>
 </section>
 
-<section class="about">
-	<h1>About</h1>
-	<p>
-		I'm Kartik Gola, a Senior Software Engineer with 8+ years of experience building large-scale
-		 backend and distributed systems.
-	</p>
-	<p><a href="/about">More about me →</a></p>
-</section>
+<CommandMenu cwd="~" items={commands} />
 
 <style>
-	.recent-posts, .about {
-		margin-bottom: 3em;
+	.motd {
+		display: flex;
+		gap: 2.25rem;
+		align-items: flex-start;
+		flex-wrap: wrap;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		line-height: 1.6;
 	}
 
-	.recent-posts h1, .about h1 {
-		margin-bottom: 1em;
+	.logo {
+		font-family: inherit;
+		font-size: 12px;
+		/* Block rows must not be separated or the letterforms break apart. */
+		line-height: 1;
+		color: var(--accent);
+		white-space: pre;
+		flex: none;
+		margin-top: 2px;
 	}
 
-	.post-table {
-		width: 100%;
-		border-collapse: collapse;
-		margin: 1.5em 0;
+	.info {
+		flex: 1;
+		min-width: 280px;
 	}
 
-	.post-table td {
-		padding: 0.75em 0;
-		border-bottom: 1px solid var(--border);
+	.who {
+		font-size: inherit;
+		font-family: inherit;
+		font-weight: 700;
 	}
 
-	.post-title-cell {
-		width: 70%;
+	.who .user {
+		color: var(--accent);
 	}
 
-	.post-date-cell {
-		width: 30%;
-		text-align: right;
-		color: var(--text-secondary);
-		font-size: 0.9em;
+	.who .at {
+		color: var(--text-faint);
+		font-weight: 400;
 	}
 
-	@media (max-width: 768px) {
-		.post-table td {
-			display: block;
-			width: 100% !important;
-			text-align: left !important;
+	.rule {
+		color: var(--text-faint);
+		margin-bottom: 0.5em;
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: 4.75rem 1fr;
+		column-gap: 0.75rem;
+	}
+
+	dt {
+		color: var(--accent);
+		font-weight: 600;
+	}
+
+	dd {
+		color: var(--text);
+		min-width: 0;
+	}
+
+	dd a {
+		color: var(--text);
+		border-bottom: 1px solid var(--border-strong);
+	}
+
+	dd a:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+		text-decoration: none;
+	}
+
+	.links span {
+		color: var(--text-faint);
+	}
+
+	.palette {
+		display: flex;
+		gap: 5px;
+		margin-top: 1.5em;
+	}
+
+	.palette span {
+		width: 22px;
+		height: 13px;
+		border-radius: 3px;
+	}
+
+	.palette span:nth-child(1) {
+		background: #e06c75;
+	}
+	.palette span:nth-child(2) {
+		background: #d19a66;
+	}
+	.palette span:nth-child(3) {
+		background: #e5c07b;
+	}
+	.palette span:nth-child(4) {
+		background: #98c379;
+	}
+	.palette span:nth-child(5) {
+		background: #56b6c2;
+	}
+	.palette span:nth-child(6) {
+		background: #61afef;
+	}
+	.palette span:nth-child(7) {
+		background: #c678dd;
+	}
+	.palette span:nth-child(8) {
+		background: var(--text-faint);
+	}
+
+	@media (max-width: 640px) {
+		.motd {
+			gap: 1.5rem;
 		}
 
-		.post-date-cell {
-			font-size: 0.85em;
-			padding-top: 0.3em;
-			padding-bottom: 1em;
+		.logo {
+			font-size: 10px;
 		}
 
-		.recent-posts, .about {
-			margin-bottom: 2.5em;
+		.info {
+			min-width: 0;
+		}
+
+		dl {
+			grid-template-columns: 4.25rem 1fr;
 		}
 	}
 </style>
