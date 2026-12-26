@@ -1,10 +1,24 @@
 export const SITE_CONFIG = {
 	title: 'Kartik Gola',
 	author: 'Kartik Gola',
+	jobTitle: 'Software Engineer',
 	description:
-		'Kartik Gola — senior software engineer working on distributed systems and backend infrastructure.',
+		'Kartik Gola is a software engineer with 9+ years of experience building distributed systems and backend infrastructure. Notes and articles from day-to-day engineering work.',
 	url: 'https://kartikgola.com',
 	email: 'kg@kartikgola.com',
+	ogImage: '/og.png',
+	twitterHandle: '@iamkartikgola',
+	// Topics listed on the Person entity in structured data.
+	knowsAbout: [
+		'Distributed systems',
+		'Backend engineering',
+		'Data systems',
+		'Observability',
+		'Go',
+		'Java',
+		'Python',
+		'JavaScript'
+	],
 	social: {
 		github: 'https://github.com/kartikgola',
 		linkedin: 'https://linkedin.com/in/kartikgola',
@@ -12,31 +26,24 @@ export const SITE_CONFIG = {
 	}
 };
 
-// Drives the neofetch-style homepage. Edit these values, not the markup.
-export const PROFILE = {
-	user: 'kg',
-	host: 'web',
-	info: [
-		['Role', 'Software Engineer'],
-		['Focus', 'Distributed Systems · Data · Observability'],
-		['Uptime', '9+ years'],
-		['Stack', 'Go · Java · Python · JavaScript'],
-		['Shell', 'zsh · bash'],
-		['Status', 'open to interesting problems']
-	]
-};
-
 export const PAGE_META = {
 	home: {
-		title: `${SITE_CONFIG.title} — Software Engineer`,
+		title: `${SITE_CONFIG.title} — Software Engineer, Distributed Systems`,
 		description: SITE_CONFIG.description
 	},
 	about: {
 		title: `About — ${SITE_CONFIG.title}`,
-		description: `About ${SITE_CONFIG.author}, a senior software engineer building large-scale backend and distributed systems.`
+		description: `About ${SITE_CONFIG.author}, a software engineer building large-scale backend and distributed systems.`
 	},
 	posts: {
-		title: `Posts — ${SITE_CONFIG.title}`,
-		description: `Notes and write-ups by ${SITE_CONFIG.author} on distributed systems, backend engineering, and the occasional detour.`
+		title: `Log — ${SITE_CONFIG.title}`,
+		description: `Every note and article by ${SITE_CONFIG.author} on distributed systems, backend engineering, data and observability.`
+	},
+	tags: {
+		title: `Topics — ${SITE_CONFIG.title}`,
+		description: `Notes and articles by ${SITE_CONFIG.author}, grouped by topic.`
 	}
 };
+
+/** Absolute URL for a site path. Pages end in a slash; files do not. */
+export const absolute = (path) => `${SITE_CONFIG.url}${path}`;

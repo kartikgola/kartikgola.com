@@ -4,20 +4,18 @@
 	--font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 	--font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, 'Cascadia Mono',
 		'Roboto Mono', monospace;
-	--font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
 
 	--bg: #ffffff;
 	--surface: #f7f8fa;
 	--border: #e2e5ea;
 	--border-strong: #ccd2da;
-	--text: #1c1f24;
-	--text-dim: #5c646e;
-	--text-faint: #868e99;
-	--accent: #0e7490;
-	--ok: #17803d;
+	--text: #15181e;
+	--text-dim: #596170;
+	--text-faint: #69717e;
+	--accent: #2446d8;
 
 	/* prism tokens (One Light-ish) */
-	--tk-comment: #8a919b;
+	--tk-comment: #69717e;
 	--tk-keyword: #a626a4;
 	--tk-string: #17803d;
 	--tk-function: #4078f2;
@@ -29,18 +27,17 @@
 }
 
 [data-theme='dark'] {
-	--bg: #0f1115;
-	--surface: #16181d;
+	--bg: #12151b;
+	--surface: #1a1e26;
 	--border: #262a33;
 	--border-strong: #363c47;
-	--text: #c8ccd4;
-	--text-dim: #868e99;
-	--text-faint: #6b727c;
-	--accent: #56b6c2;
-	--ok: #98c379;
+	--text: #dfe3ea;
+	--text-dim: #a4acb9;
+	--text-faint: #8a93a0;
+	--accent: #93a7ff;
 
 	/* prism tokens (One Dark) */
-	--tk-comment: #6b727c;
+	--tk-comment: #8a93a0;
 	--tk-keyword: #c678dd;
 	--tk-string: #98c379;
 	--tk-function: #61afef;
@@ -67,8 +64,8 @@ html {
 
 body {
 	font-family: var(--font-sans);
-	font-size: 15px;
-	line-height: 1.65;
+	font-size: 16px;
+	line-height: 1.6;
 	color: var(--text);
 	background: var(--bg);
 	-webkit-font-smoothing: antialiased;
@@ -99,14 +96,7 @@ a:hover {
 
 /* ---------------------------------------------------------------- layout */
 
-.app {
-	min-height: 100vh;
-	display: flex;
-	flex-direction: column;
-}
-
-/* Horizontal axis only: `main` is also a .container, and a shorthand here would
-   outrank the element selector and wipe out its vertical padding. */
+/* Horizontal axis only, so elements can set their own vertical padding. */
 .container {
 	max-width: var(--measure);
 	margin: 0 auto;
@@ -115,8 +105,7 @@ a:hover {
 }
 
 main {
-	flex: 1;
-	padding: 56px 0 72px;
+	padding-block: 56px 72px;
 }
 
 /* ------------------------------------------------------------------ code */
@@ -285,21 +274,18 @@ code {
 /* Rendered markdown. Global because the HTML comes from the markdown pipeline,
    and shared by every page that prints a file. */
 
-.frontmatter {
-	font-family: var(--font-mono);
-	font-size: 12px;
-	line-height: 1.75;
-	color: var(--text-faint);
-	white-space: pre-wrap;
-	margin-bottom: 2em;
+.page-title {
+	font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.3rem);
+	font-weight: 680;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+	text-wrap: balance;
+	margin-bottom: 1.75rem;
 }
 
-.prose h1 {
-	font-family: var(--font-display);
-	font-size: 1.9rem;
-	font-weight: 600;
-	letter-spacing: -0.01em;
-	margin-bottom: 0.7em;
+.prose {
+	font-size: 17px;
+	line-height: 1.7;
 }
 
 .prose h2,
@@ -342,7 +328,6 @@ code {
 	transition: opacity 0.15s ease;
 }
 
-.prose h1:hover .anchor,
 .prose h2:hover .anchor,
 .prose h3:hover .anchor,
 .prose h4:hover .anchor,
@@ -387,23 +372,14 @@ code {
 	margin: 2.5em 0;
 }
 
-@media (max-width: 640px) {
-	.prose h1 {
-		font-size: 1.55rem;
-	}
-}
-
 /* -------------------------------------------------------------- controls */
 
-/* The persistent top-right controls (help, theme). Shared so the two buttons
-   cannot drift apart. */
+/* The header buttons (help, theme). Shared so they cannot drift apart. */
 .control {
-	pointer-events: auto;
-	font-family: var(--font-mono);
-	font-size: 11.5px;
-	color: var(--text-faint);
-	/* Opaque so it stays legible once content scrolls underneath. */
-	background: var(--bg);
+	font-family: inherit;
+	font-size: 13px;
+	color: var(--text-dim);
+	background: none;
 	border: 1px solid var(--border);
 	border-radius: 6px;
 	padding: 3px 9px;
@@ -438,7 +414,7 @@ code {
 	}
 
 	main {
-		padding: 36px 0 48px;
+		padding-block: 36px 48px;
 	}
 
 	.gist-body {

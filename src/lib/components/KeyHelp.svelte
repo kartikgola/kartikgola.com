@@ -19,13 +19,13 @@
 	}, {});
 </script>
 
-<button class="control" on:click={open} aria-label="Keyboard shortcuts" aria-haspopup="dialog">
+<button class="control open" on:click={open} aria-label="Keyboard shortcuts" aria-haspopup="dialog">
 	?
 </button>
 
 <dialog bind:this={dialog} aria-label="Keyboard shortcuts">
 	<div class="head">
-		<span class="title">keybindings</span>
+		<span class="title">Keyboard shortcuts</span>
 		<button class="close" on:click={() => dialog.close()} aria-label="Close">esc</button>
 	</div>
 
@@ -42,7 +42,7 @@
 	{/each}
 
 	<div class="foot">
-		<span>single-key shortcuts</span>
+		<span>Single-key shortcuts</span>
 		<button class="control" on:click={shortcutsEnabled.toggle}>
 			{$shortcutsEnabled ? 'on' : 'off'}
 		</button>
@@ -50,6 +50,13 @@
 </dialog>
 
 <style>
+	/* No keyboard, nothing to help with. */
+	@media (hover: none) and (pointer: coarse) {
+		.open {
+			display: none;
+		}
+	}
+
 	dialog {
 		width: min(26rem, calc(100vw - 2rem));
 		/* The global `* { margin: 0 }` reset kills <dialog>'s default margin:auto,
@@ -62,8 +69,7 @@
 		border-radius: var(--radius);
 		background: var(--surface);
 		color: var(--text);
-		font-family: var(--font-mono);
-		font-size: 12px;
+		font-size: 14px;
 	}
 
 	dialog::backdrop {
@@ -84,7 +90,7 @@
 
 	.close {
 		font-family: inherit;
-		font-size: 10.5px;
+		font-size: 12px;
 		color: var(--text-faint);
 		background: none;
 		border: 1px solid var(--border);
@@ -101,9 +107,7 @@
 
 	.group {
 		color: var(--text-faint);
-		font-size: 10px;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-size: 12px;
 		margin: 14px 0 6px;
 	}
 
@@ -128,8 +132,8 @@
 	}
 
 	kbd {
-		font-family: inherit;
-		font-size: 10.5px;
+		font-family: var(--font-mono);
+		font-size: 12px;
 		color: var(--text);
 		background: var(--bg);
 		border: 1px solid var(--border-strong);
@@ -147,6 +151,6 @@
 		padding-top: 12px;
 		border-top: 1px solid var(--border);
 		color: var(--text-faint);
-		font-size: 11px;
+		font-size: 13px;
 	}
 </style>
