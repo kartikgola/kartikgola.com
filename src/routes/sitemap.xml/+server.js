@@ -1,22 +1,29 @@
-import { getAllPosts } from '$lib/utils/blog.js';
-import { SITE_CONFIG } from '$lib/config/site.js';
+import { getAllPosts, getTags } from '$lib/utils/blog.js';
+import { absolute } from '$lib/config/site.js';
 
 export const prerender = true;
 
-export async function GET() {
-	const posts = await getAllPosts();
-	const tags = [...new Set(posts.flatMap((post) => post.tags))];
-	const now = new Date().toISOString();
+const newest = (posts) =>
+	posts
+		.map((post) => post.updated)
+		.sort()
+		.at(-1);
+
+// lastmod is only given where it is true. Stamping the build time on every page
+// teaches crawlers to ignore it.
+export function GET() {
+	const posts = getAllPosts();
+	const tags = getTags();
 
 	const urls = [
-		{ path: '', lastmod: now },
-		{ path: '/about', lastmod: now },
-		{ path: '/posts', lastmod: now },
-		...posts.map((post) => ({
-			path: `/posts/${post.slug}`,
-			lastmod: new Date(post.date).toISOString()
-		})),
-		...tags.map((tag) => ({ path: `/tags/${tag.toLowerCase()}`, lastmod: now }))
+		{ path: '/', lastmod: newest(posts) },
+		{ path: '/about/' },
+		{ path: '/posts/', lastmod: newest(posts) },
+		...(tags.length ? [{ path: '/tags/', lastmod: newest(posts) }] : []),
+		...posts.map((post) => ({ path: `/posts/${post.slug}/`, lastmod: post.updated })),
+		...tags
+			.filter((tag) => tag.posts.length > 1)
+			.map(({ tag, posts }) => ({ path: `/tags/${tag}/`, lastmod: newest(posts) }))
 	];
 
 	const body = `<?xml version="1.0" encoding="UTF-8"?>
@@ -24,7 +31,7 @@ export async function GET() {
 ${urls
 	.map(
 		({ path, lastmod }) =>
-			`\t<url><loc>${SITE_CONFIG.url}${path}</loc><lastmod>${lastmod}</lastmod></url>`
+			`\t<url><loc>${absolute(path)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`
 	)
 	.join('\n')}
 </urlset>`;

@@ -1,22 +1,22 @@
 <script>
 	import { theme } from '$lib/stores/theme.js';
-
-	// Label names the theme you will get, not the one you are in.
-	$: next = $theme === 'dark' ? 'light' : 'dark';
 </script>
 
-<button class="control" on:click={theme.toggle} aria-label="Switch to {next} theme">
-	<span class="sigil" aria-hidden="true">$</span>
-	{next}
+<!-- Both labels are in the markup and CSS picks one from data-theme, which is set
+     before first paint, so the button never changes width on hydration. -->
+<button class="control" on:click={theme.toggle}>
+	<span class="to-dark">Dark</span>
+	<span class="to-light">Light</span>
+	<span class="sr-only">theme</span>
 </button>
 
 <style>
-	.sigil {
-		color: var(--text-faint);
+	.to-light,
+	:global([data-theme='dark']) .to-dark {
+		display: none;
 	}
 
-	button:hover .sigil,
-	button:focus-visible .sigil {
-		color: var(--accent);
+	:global([data-theme='dark']) .to-light {
+		display: inline;
 	}
 </style>

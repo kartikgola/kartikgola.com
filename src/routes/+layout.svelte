@@ -1,8 +1,10 @@
 <script>
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 	import KeyHelp from '$lib/components/KeyHelp.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+	import { SITE_CONFIG } from '$lib/config/site.js';
 	import { theme } from '$lib/stores/theme.js';
 	import {
 		handleKeydown,
@@ -12,6 +14,12 @@
 		scrollToY,
 		shortcutsEnabled
 	} from '$lib/keys.js';
+
+	const NAV = [
+		{ label: 'Log', href: '/posts/', match: /^\/posts/ },
+		{ label: 'Topics', href: '/tags/', match: /^\/tags/ },
+		{ label: 'About', href: '/about/', match: /^\/about/ }
+	];
 
 	onMount(() => {
 		theme.initialize();
@@ -58,34 +66,104 @@
 
 <svelte:window on:keydown={handleKeydown} />
 
-<!-- No header or footer: the page is the terminal session. Navigation lives in
-     each page's CommandMenu; these are the only persistent controls. -->
-<div class="controls">
-	<div class="container inner">
+<svelte:head>
+	<link rel="alternate" type="application/rss+xml" title={SITE_CONFIG.title} href="/rss.xml" />
+</svelte:head>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="container">
+	<a class="name" href="/">{SITE_CONFIG.title}</a>
+	<nav aria-label="Main">
+		{#each NAV as { label, href, match }}
+			<a {href} aria-current={match.test($page.url.pathname) ? 'page' : undefined}>{label}</a>
+		{/each}
+	</nav>
+	<div class="controls">
 		<KeyHelp />
 		<ThemeToggle />
 	</div>
-</div>
+</header>
 
-<main class="container">
+<main id="content" class="container">
 	<slot />
 </main>
 
+<footer class="container">
+	<a href={SITE_CONFIG.social.github} rel="me">GitHub</a>
+	<a href={SITE_CONFIG.social.linkedin} rel="me">LinkedIn</a>
+	<a href={SITE_CONFIG.social.twitter} rel="me">X</a>
+	<a href="mailto:{SITE_CONFIG.email}">Email</a>
+	<a href="/rss.xml" data-sveltekit-reload>RSS</a>
+</footer>
+
 <style>
-	/* Fixed so both stay reachable on a long post. The bar ignores the pointer so
-	   it cannot swallow clicks on the content beneath it, and it borrows
-	   .container to line up with the page's right edge. */
-	.controls {
-		position: fixed;
-		inset: 0 0 auto 0;
-		z-index: 20;
-		padding-top: 14px;
-		pointer-events: none;
+	header {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
+		padding-top: 1.75rem;
 	}
 
-	.inner {
+	.name {
+		color: var(--text);
+		font-weight: 650;
+		font-size: 1.05rem;
+		margin-right: auto;
+	}
+
+	nav {
 		display: flex;
-		justify-content: flex-end;
+		gap: 1.25rem;
+	}
+
+	nav a,
+	footer a {
+		color: var(--text-dim);
+		font-size: 15px;
+		padding: 0.35rem 0;
+	}
+
+	nav a:hover,
+	footer a:hover {
+		color: var(--accent);
+	}
+
+	nav a[aria-current] {
+		color: var(--text);
+		box-shadow: 0 2px 0 var(--accent);
+	}
+
+	.controls {
+		display: flex;
 		gap: 6px;
+	}
+
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		padding-block: 1.25rem 2.5rem;
+	}
+
+	.skip {
+		position: absolute;
+		left: -999px;
+	}
+
+	.skip:focus {
+		left: 1rem;
+		top: 0.5rem;
+		padding: 0.4rem 0.8rem;
+		background: var(--bg);
+		z-index: 30;
+	}
+
+	@media (max-width: 560px) {
+		nav {
+			order: 3;
+			width: 100%;
+		}
 	}
 </style>

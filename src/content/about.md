@@ -1,9 +1,7 @@
 ---
-title: About
-description: Kartik Gola — Software Engineer
+title: About Kartik Gola
+description: Kartik Gola is a software engineer with 9+ years of experience building large-scale, distributed backend systems in Go, Python, JavaScript and Java.
 ---
-
-## About
 
 Software Engineer with 9+ years of experience in building large-scale,
 distributed, backend systems.

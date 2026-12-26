@@ -2,7 +2,8 @@
 
 Personal site and blog. SvelteKit, prerendered to static files, deployed to GitHub Pages.
 
-The homepage is a `neofetch`-style card; the blog is styled to read like a GitHub gist.
+The site is an append-only log: every post has a permanent number, its offset.
+Short notes and long articles share one stream.
 
 ## Develop
 
@@ -11,32 +12,51 @@ npm install
 npm run dev
 ```
 
-| Command                           | Does                                |
-| --------------------------------- | ----------------------------------- |
-| `npm run dev`                     | Dev server on http://localhost:5173 |
-| `npm run build`                   | Static build into `build/`          |
-| `npm run preview`                 | Serve the production build          |
-| `npm run check`                   | Svelte + TypeScript diagnostics     |
-| `npm run lint` / `npm run format` | Prettier + ESLint                   |
+| Command                           | Does                                           |
+| --------------------------------- | ---------------------------------------------- |
+| `npm run dev`                     | Dev server on http://localhost:5173            |
+| `npm run build`                   | Static build into `build/`                     |
+| `npm run preview`                 | Serve the production build                     |
+| `npm run new "Title"`             | Creates a draft post with the next free offset |
+| `npm run check`                   | Svelte + TypeScript diagnostics                |
+| `npm run lint` / `npm run format` | Prettier + ESLint                              |
 
 ## Writing a post
 
-Add a markdown file to `src/posts/`. The filename becomes the slug, so
-`raft-leader-election.md` is served at `/posts/raft-leader-election`.
+```bash
+npm run new "Raft leader election"            # a note
+npm run new "Raft leader election" article    # an article
+```
+
+This creates `src/posts/raft-leader-election.md`, served at
+`/posts/raft-leader-election/`:
 
 ```markdown
 ---
-title: 'Raft Leader Election'
-date: '2026-05-03'
-excerpt: 'Notes on how Raft keeps one leader per term.'
-tags: ['distributed-systems', 'consensus']
+offset: 14
+type: article
+title: Raft leader election
+date: 2026-05-03
+updated: 2026-05-10
+excerpt: Raft keeps one leader per term by requiring a majority vote.
+tags: [distributed-systems, consensus]
+supersedes: 9
 draft: false
 ---
 
-Body starts here.
+Body starts here. The page prints the title, so begin with a paragraph.
 ```
 
-`draft: true` hides a post from the index, tag pages, and the sitemap.
+| Field        | Notes                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `offset`     | Required and unique. Sets the order. Never change it after publishing.                                                   |
+| `type`       | `note` (default) or `article`. Articles are larger in lists, and get a section trace once they have three `##` headings. |
+| `excerpt`    | Required. It is the search, social and feed description, so state the answer in one sentence.                            |
+| `updated`    | Optional. Set it when you make a real change; it feeds `dateModified` and the sitemap.                                   |
+| `supersedes` | Optional. The offset of a post this one corrects. Both posts link to each other.                                         |
+| `draft`      | `true` shows the post on the dev server only.                                                                            |
+
+A missing or invalid field fails the build with the file name and the reason.
 
 Fenced code blocks render as gist-style blocks with a file bar and line numbers.
 The info string is `language [filename]`:
@@ -52,50 +72,48 @@ the browser.
 
 ## Layout
 
-Every page is a shell command and its output. The prompt's working directory
-mirrors the route, and each page's `CommandMenu` is the only navigation — there
-is no header or footer.
-
 ```
+scripts/new-post.mjs            `npm run new`
 src/
-├── app.css                     design tokens, gist + prose + Prism styles
+├── app.css                     design tokens, code block + prose + Prism styles
 ├── app.html                    shell; sets the theme before first paint
-├── posts/*.md                  blog content
-├── content/about.md            the About page, printed by `cat about.md`
+├── posts/*.md                  posts
+├── content/about.md            the About page
 ├── lib/
 │   ├── components/
-│   │   ├── Prompt.svelte       scrollback + the current `cwd $ command` line
-│   │   ├── CommandMenu.svelte  trailing prompt; the site's navigation
-│   │   ├── Pager.svelte        pinned status line, q/Esc to go up
-│   │   └── SEO.svelte          meta tags + BlogPosting JSON-LD
-│   ├── config/
-│   │   ├── site.js             site metadata + homepage PROFILE
-│   │   └── nav.js              scrollback trail per route
+│   │   ├── PostList.svelte     the log listing, used by home, posts and topics
+│   │   ├── SectionTrace.svelte an article's table of contents, drawn as a trace
+│   │   ├── KeyHelp.svelte      the `?` dialog
+│   │   └── SEO.svelte          meta tags + JSON-LD
+│   ├── config/site.js          site metadata, profile links, page titles
+│   ├── keys.js                 keyboard shortcut registry
 │   ├── stores/theme.js         light/dark, persisted to localStorage
 │   └── utils/
-│       ├── blog.js             markdown pipeline (build time only)
-│       └── date.js             date formatting (safe for the client bundle)
-└── routes/
-    ├── +page.svelte            `cd ~` — the login banner
-    ├── about/                  `cat about.md`
-    ├── posts/                  `ls -l` + `cat <slug>.md`
-    ├── tags/[tag]/             `grep -l '#tag' *.md`
-    └── sitemap.xml/
+│       ├── blog.js             markdown pipeline and validation (build time only)
+│       ├── schema.js           schema.org nodes
+│       └── date.js             formatting (safe for the client bundle)
+└── routes/                     pages, plus sitemap.xml, rss.xml, llms.txt
 ```
 
 `blog.js` pulls in `marked` and `prismjs`, so it must only ever be imported from
-`+page.server.js` files. Importing it into a component would ship both libraries
-to the browser — that is why date helpers live in `date.js`.
+`+page.server.js` and `+server.js` files. Importing it into a component would
+ship both libraries to the browser.
 
-`posts/[slug]` and `tags/[tag]` set `prerender` to false when there is nothing to
-generate, so the build still succeeds with an empty `src/posts`. That is also why
-`adapter-static` runs with `strict: false`.
+`posts/[slug]`, `posts/[slug].md` and `tags/[tag]` set `prerender` to false when
+there is nothing to generate, so the build still succeeds with an empty
+`src/posts`. That is also why `adapter-static` runs with `strict: false`.
 
-## Editing the homepage
+## Discoverability
 
-Everything on the homepage comes from `PROFILE` in `src/lib/config/site.js`. Edit
-the values there rather than the markup. The ASCII logo lives in
-`src/routes/+page.svelte`.
+- Every page has a unique title, description, canonical URL and social card.
+- JSON-LD links each post to one `Person` entity, defined in `schema.js`.
+- `/sitemap.xml` gives `lastmod` only where the real date is known.
+- Topics with a single post are `noindex` and left out of the sitemap.
+- `/rss.xml` carries full text. `/llms.txt` indexes the site for AI agents, and
+  each post is also available as markdown at `/posts/<slug>.md`.
+
+Cloudflare can prepend its own rules to `static/robots.txt` and block AI crawlers
+at the edge. Check the live `/robots.txt`, not only the file here.
 
 ## Theming
 
